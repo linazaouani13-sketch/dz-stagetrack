@@ -137,6 +137,11 @@ def test_me_without_token_returns_401(client: TestClient) -> None:
             "password": "StrongPassword123!",
             "role": "ADMIN",
         },
+        {
+            "email": "longbytes@example.dz",
+            "password": "é" * 40,
+            "role": "STUDENT",
+        },
     ],
 )
 def test_register_invalid_payload_returns_422(
