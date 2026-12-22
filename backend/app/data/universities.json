@@ -1,0 +1,11 @@
+[
+  { "name": "USTHB", "city": "Alger" },
+  { "name": "Université de Blida 1", "city": "Blida" },
+  { "name": "Université de Béjaïa", "city": "Béjaïa" },
+  { "name": "École Nationale Supérieure d'Informatique ESI", "city": "Alger" },
+  { "name": "Université de Batna 2", "city": "Batna" },
+  { "name": "Université de Constantine 2", "city": "Constantine" },
+  { "name": "Université d'Oran 1", "city": "Oran" },
+  { "name": "Université de Tizi Ouzou", "city": "Tizi Ouzou" },
+  { "name": "Université de Sétif 1", "city": "Sétif" }
+]
