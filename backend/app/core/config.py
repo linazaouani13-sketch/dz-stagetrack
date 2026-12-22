@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    database_url: str
     frontend_url: str = "http://localhost:5173"
     jwt_secret_key: str = "change-me"
     jwt_expire_minutes: int = 60
