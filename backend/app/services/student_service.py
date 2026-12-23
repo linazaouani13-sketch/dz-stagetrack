@@ -9,10 +9,20 @@ from app.models.specialty import Specialty
 from app.models.student_profile import StudentProfile
 from app.models.university import University
 from app.schemas.student import CvEntryWriteRequest, StudentProfileUpsertRequest
-from app.services.reference_import_service import collapse_spaces
+from app.services.skill_utils import (
+    MAX_SKILL_NAME_LENGTH,
+    MAX_SKILLS_PER_STUDENT,
+    InvalidSkillsError,
+    get_or_create_skills,
+    normalize_skills,
+)
 
-MAX_SKILLS_PER_STUDENT = 30
-MAX_SKILL_NAME_LENGTH = 40
+__all__ = [
+    "MAX_SKILLS_PER_STUDENT",
+    "MAX_SKILL_NAME_LENGTH",
+    "InvalidSkillsError",
+    "normalize_skills",
+]
 
 
 class ProfileNotFoundError(Exception):
@@ -27,36 +37,8 @@ class InvalidReferenceError(Exception):
     """Raised when a referenced university or specialty does not exist."""
 
 
-class InvalidSkillsError(Exception):
-    """Raised when a student's skills list violates validation rules."""
-
-
 class CvEntryNotFoundError(Exception):
     """Raised when a CV entry does not exist or belongs to another student."""
-
-
-def normalize_skills(raw_skills: Sequence[str]) -> list[str]:
-    normalized: list[str] = []
-    seen: set[str] = set()
-
-    for raw_skill in raw_skills:
-        name = collapse_spaces(raw_skill).lower()
-        if not name:
-            raise InvalidSkillsError("Skill name cannot be empty")
-        if len(name) > MAX_SKILL_NAME_LENGTH:
-            raise InvalidSkillsError(
-                f"Skill name cannot exceed {MAX_SKILL_NAME_LENGTH} characters"
-            )
-        if name not in seen:
-            seen.add(name)
-            normalized.append(name)
-
-    if len(normalized) > MAX_SKILLS_PER_STUDENT:
-        raise InvalidSkillsError(
-            f"A student can have at most {MAX_SKILLS_PER_STUDENT} skills"
-        )
-
-    return normalized
 
 
 def get_student_profile(db: Session, user_id: int) -> StudentProfile:
@@ -124,25 +106,7 @@ def replace_student_skills(
     profile = _require_student_profile(db, user_id)
     skill_names = normalize_skills(raw_skills)
 
-    if not skill_names:
-        profile.skills = []
-        db.commit()
-        db.refresh(profile)
-        return []
-
-    existing_skills = db.scalars(select(Skill).where(Skill.name.in_(skill_names))).all()
-    skills_by_name = {skill.name: skill for skill in existing_skills}
-
-    resolved_skills: list[Skill] = []
-    for name in skill_names:
-        skill = skills_by_name.get(name)
-        if skill is None:
-            skill = Skill(name=name)
-            db.add(skill)
-            skills_by_name[name] = skill
-        resolved_skills.append(skill)
-
-    profile.skills = resolved_skills
+    profile.skills = get_or_create_skills(db, skill_names)
     db.commit()
     db.refresh(profile)
     return list(profile.skills)
