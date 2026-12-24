@@ -2,7 +2,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routes import auth, companies, health, offers, reference, students
+from app.routes import (
+    applications,
+    auth,
+    companies,
+    health,
+    offers,
+    reference,
+    students,
+)
 
 settings = get_settings()
 
@@ -24,3 +32,4 @@ app.include_router(reference.router)
 app.include_router(students.router)
 app.include_router(companies.router)
 app.include_router(offers.router)
+app.include_router(applications.router)
