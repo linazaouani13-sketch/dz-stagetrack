@@ -10,6 +10,7 @@ from app.models.offer import Offer
 from app.models.student_profile import StudentProfile
 from app.services.application_rules import assert_can_transition
 from app.services.company_service import require_company_profile
+from app.services.matching import MatchResult, compute_match
 from app.services.offer_rules import is_accepting_applications, is_open_to
 from app.services.offer_service import OfferNotFoundError
 
@@ -125,16 +126,18 @@ def list_offer_applications(
     status_filter: ApplicationStatus | None = None,
     limit: int = 20,
     offset: int = 0,
-) -> tuple[list[Application], int]:
+) -> tuple[list[tuple[Application, MatchResult]], int]:
     company = require_company_profile(db, user_id)
 
     owned_offer = db.scalar(
-        select(Offer.id).where(Offer.id == offer_id, Offer.company_id == company.id)
+        select(Offer)
+        .options(selectinload(Offer.skills))
+        .where(Offer.id == offer_id, Offer.company_id == company.id)
     )
     if owned_offer is None:
         raise OfferNotFoundError("Offer not found")
 
-    filters = [Application.offer_id == owned_offer]
+    filters = [Application.offer_id == owned_offer.id]
     if status_filter is not None:
         filters.append(Application.status == status_filter)
 
@@ -151,7 +154,18 @@ def list_offer_applications(
         .limit(limit)
         .offset(offset)
     )
-    items = list(db.scalars(query).unique().all())
+    applications = list(db.scalars(query).unique().all())
+    offer_skill_names = [skill.name for skill in owned_offer.skills]
+    items = [
+        (
+            app,
+            compute_match(
+                [skill.name for skill in app.student.skills],
+                offer_skill_names,
+            ),
+        )
+        for app in applications
+    ]
     return items, int(total or 0)
 
 

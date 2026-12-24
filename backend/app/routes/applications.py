@@ -127,7 +127,8 @@ def get_offer_applications(
         ) from exc
     return CompanyApplicationListResponse(
         items=[
-            CompanyApplicationItemResponse.from_application(app) for app in applications
+            CompanyApplicationItemResponse.from_application(app, match=match)
+            for app, match in applications
         ],
         total=total,
         limit=limit,

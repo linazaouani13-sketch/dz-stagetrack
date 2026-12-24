@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +14,25 @@ class InvalidSkillsError(Exception):
     """Raised when a skills list violates validation rules."""
 
 
+def normalize_skill_name(raw_skill: str) -> str:
+    """Trim, collapse internal whitespace, and lowercase a skill name."""
+    return collapse_spaces(raw_skill).lower()
+
+
+def normalize_skill_names(raw_skills: Iterable[str]) -> list[str]:
+    """Normalize skill names, dropping empty entries and duplicates."""
+    normalized: list[str] = []
+    seen: set[str] = set()
+
+    for raw_skill in raw_skills:
+        name = normalize_skill_name(raw_skill)
+        if name and name not in seen:
+            seen.add(name)
+            normalized.append(name)
+
+    return normalized
+
+
 def normalize_skills(
     raw_skills: Sequence[str],
     max_skills: int = MAX_SKILLS_PER_STUDENT,
@@ -23,7 +42,7 @@ def normalize_skills(
     seen: set[str] = set()
 
     for raw_skill in raw_skills:
-        name = collapse_spaces(raw_skill).lower()
+        name = normalize_skill_name(raw_skill)
         if not name:
             raise InvalidSkillsError("Skill name cannot be empty")
         if len(name) > max_length:

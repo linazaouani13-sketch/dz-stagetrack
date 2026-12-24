@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.enums import OfferStatus, OfferType
 from app.models.offer import Offer
+from app.services.matching import MatchResult
 
 
 class OfferWriteRequest(BaseModel):
@@ -50,6 +51,14 @@ class OfferUniversitySummary(BaseModel):
     name: str
 
 
+class MatchResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    score: int | None = None
+    matched: list[str]
+    missing: list[str]
+
+
 class OfferResponse(BaseModel):
     id: int
     company_id: int
@@ -64,9 +73,14 @@ class OfferResponse(BaseModel):
     company: OfferCompanySummary
     skills: list[str]
     restricted_universities: list[OfferUniversitySummary]
+    match: MatchResponse | None = None
 
     @classmethod
-    def from_offer(cls, offer: Offer) -> "OfferResponse":
+    def from_offer(
+        cls,
+        offer: Offer,
+        match: MatchResult | None = None,
+    ) -> "OfferResponse":
         return cls(
             id=offer.id,
             company_id=offer.company_id,
@@ -84,6 +98,7 @@ class OfferResponse(BaseModel):
                 OfferUniversitySummary.model_validate(u)
                 for u in offer.restricted_universities
             ],
+            match=(MatchResponse.model_validate(match) if match is not None else None),
         )
 
 
