@@ -20,11 +20,11 @@ def _unauthorized(detail: str = "Could not validate credentials") -> HTTPExcepti
     )
 
 
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: Session = Depends(get_db),
+def _resolve_user_from_credentials(
+    credentials: HTTPAuthorizationCredentials,
+    db: Session,
 ) -> User:
-    if credentials is None or credentials.scheme.lower() != "bearer":
+    if credentials.scheme.lower() != "bearer":
         raise _unauthorized("Not authenticated")
 
     try:
@@ -46,6 +46,24 @@ def get_current_user(
         raise _unauthorized("User not found")
 
     return user
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    if credentials is None:
+        raise _unauthorized("Not authenticated")
+    return _resolve_user_from_credentials(credentials, db)
+
+
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if credentials is None:
+        return None
+    return _resolve_user_from_credentials(credentials, db)
 
 
 def require_role(*roles: Role) -> Callable[..., User]:

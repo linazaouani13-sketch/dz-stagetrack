@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import require_role
+from app.core.deps import get_optional_current_user, require_role
 from app.models.enums import OfferType, Role
 from app.models.user import User
 from app.schemas.offer import (
@@ -16,8 +16,8 @@ from app.services.offer_service import (
     InvalidUniversityReferenceError,
     OfferNotFoundError,
     create_offer,
-    get_public_offer,
-    list_public_offers,
+    get_public_offer_with_match,
+    list_public_offers_with_match,
     update_offer,
     update_offer_status,
 )
@@ -109,9 +109,10 @@ def browse_offers(
     skill: str | None = Query(default=None, max_length=40),
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> OfferListResponse:
-    offers, total = list_public_offers(
+    offers_with_match, total = list_public_offers_with_match(
         db,
         q=q,
         offer_type=offer_type,
@@ -119,9 +120,13 @@ def browse_offers(
         skill=skill,
         limit=limit,
         offset=offset,
+        current_user=current_user,
     )
     return OfferListResponse(
-        items=[OfferResponse.from_offer(offer) for offer in offers],
+        items=[
+            OfferResponse.from_offer(offer, match=match)
+            for offer, match in offers_with_match
+        ],
         total=total,
         limit=limit,
         offset=offset,
@@ -131,13 +136,16 @@ def browse_offers(
 @router.get("/{offer_id}", response_model=OfferResponse)
 def read_offer(
     offer_id: int,
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> OfferResponse:
     try:
-        offer = get_public_offer(db, offer_id)
+        offer, match = get_public_offer_with_match(
+            db, offer_id, current_user=current_user
+        )
     except OfferNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
-    return OfferResponse.from_offer(offer)
+    return OfferResponse.from_offer(offer, match=match)

@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.application import Application
 from app.models.enums import ApplicationStatus, OfferType
+from app.schemas.offer import MatchResponse
+from app.services.matching import MatchResult
 
 
 class ApplicationCreateRequest(BaseModel):
@@ -88,10 +90,13 @@ class CompanyApplicationItemResponse(BaseModel):
     message: str | None = None
     applied_at: datetime
     student: ApplicationStudentSummary
+    match: MatchResponse
 
     @classmethod
     def from_application(
-        cls, application: Application
+        cls,
+        application: Application,
+        match: MatchResult,
     ) -> "CompanyApplicationItemResponse":
         student = application.student
         return cls(
@@ -107,6 +112,7 @@ class CompanyApplicationItemResponse(BaseModel):
                 specialty_name=student.specialty.name,
                 skills=[skill.name for skill in student.skills],
             ),
+            match=MatchResponse.model_validate(match),
         )
 
 
