@@ -39,18 +39,28 @@ User, StudentProfile, CompanyProfile, Offer, Application, Skill, University, Spe
 - Current situation: one member is working alone for now; roles are kept in the tickets so teammates can take over.
 
 ## 9. Current phase
-Sprint 1, week 1: design milestone.
+Sprint 1 ending, backend business rules in progress.
 
 ## 10. Completed tasks
 - Repo structure, .gitignore, .env.example
 - Public Kanban board with Sprint field
 - Use Case diagram (docs/use-case.md)
+- Class diagram (docs/class-diagram.md) and state diagram (docs/state-diagram.md)
+- Design proposal (3 screens: offers list, my applications, company applications pipeline; green accent, Inter font, French UI)
+- Backend skeleton and frontend skeleton
+- Database models and Alembic migration
+- Authentication (JWT + bcrypt)
+- Student profile, CV, skills, and reference data import
+- Company profile and offers
 
 ## 11. Pending tasks
-- Class diagram, state machine diagram
-- Backend and frontend skeletons, Neon database, Alembic
-- Auth, profiles/CV, offers, applications, matching, GitHub enrichment, import
-- Tests, CI, deployment, ADR, DEPLOYMENT, sprint reports, slides
+- Applications with state machine
+- Matching score
+- GitHub enrichment
+- Frontend pages
+- Tests and CI
+- Deployment
+- ADR, DEPLOYMENT, sprint reports, slides
 
 ## 12. Known bugs and open questions
 - None yet.
