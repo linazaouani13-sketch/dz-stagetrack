@@ -1,13 +1,15 @@
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import require_role
+from app.core.deps import get_http_client, require_role
 from app.models.cv_entry import CvEntry
 from app.models.enums import Role
 from app.models.skill import Skill
 from app.models.student_profile import StudentProfile
 from app.models.user import User
+from app.schemas.github import GithubProfileResponse
 from app.schemas.reference import SkillResponse
 from app.schemas.student import (
     CvEntryResponse,
@@ -15,6 +17,14 @@ from app.schemas.student import (
     SkillsUpdateRequest,
     StudentProfileResponse,
     StudentProfileUpsertRequest,
+)
+from app.services.github_service import (
+    GithubCacheNotFoundError,
+    GithubProfileNotFoundError,
+    GithubServiceUnavailableError,
+    GithubUsernameMissingError,
+    get_cached_github,
+    refresh_github,
 )
 from app.services.student_service import (
     CvEntryNotFoundError,
@@ -176,3 +186,67 @@ def remove_my_cv_entry(
             detail=str(exc),
         ) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/me/github/refresh", response_model=GithubProfileResponse)
+def refresh_my_github(
+    current_user: User = Depends(require_student),
+    db: Session = Depends(get_db),
+    client: httpx.Client = Depends(get_http_client),
+) -> GithubProfileResponse:
+    try:
+        profile = get_student_profile(db, current_user.id)
+    except ProfileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Student profile must be created first",
+        ) from exc
+
+    try:
+        data = refresh_github(db, profile, client)
+    except GithubUsernameMissingError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    except GithubProfileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except GithubServiceUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    return GithubProfileResponse(**data)
+
+
+@router.get("/me/github", response_model=GithubProfileResponse)
+def read_my_github(
+    current_user: User = Depends(require_student),
+    db: Session = Depends(get_db),
+) -> GithubProfileResponse:
+    try:
+        profile = get_student_profile(db, current_user.id)
+    except ProfileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Student profile must be created first",
+        ) from exc
+
+    try:
+        data = get_cached_github(db, profile)
+    except GithubUsernameMissingError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    except GithubCacheNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    return GithubProfileResponse(**data)
