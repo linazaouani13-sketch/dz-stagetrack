@@ -1,5 +1,6 @@
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 
+import httpx
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
@@ -76,3 +77,8 @@ def require_role(*roles: Role) -> Callable[..., User]:
         return current_user
 
     return _check_role
+
+
+def get_http_client() -> Generator[httpx.Client, None, None]:
+    with httpx.Client() as client:
+        yield client

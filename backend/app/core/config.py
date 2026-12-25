@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     jwt_secret_key: str = "change-me"
     jwt_expire_minutes: int = 60
+    github_cache_ttl_minutes: int = 60
+    github_timeout_seconds: float = 5.0
+    github_token: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
