@@ -1,6 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './components/layouts/AppLayout';
+import AuthLayout from './components/layouts/AuthLayout';
+import PublicLayout from './components/layouts/PublicLayout';
+import SmartLayout from './components/layouts/SmartLayout';
 import { AuthProvider } from './context/AuthContext';
 import Forbidden from './pages/Forbidden';
 import Home from './pages/Home';
@@ -9,78 +12,156 @@ import NotFound from './pages/NotFound';
 import PlaceholderPage from './pages/PlaceholderPage';
 import Register from './pages/Register';
 
+// Root application configuring AuthProvider, layouts, and role-based routes.
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route
-              path="/offers"
-              element={<PlaceholderPage title="Opportunités" />}
-            />
-            <Route
-              path="/offers/:id"
-              element={<PlaceholderPage title="Détail de l'offre" />}
-            />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/forbidden" element={<Forbidden />} />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <PublicLayout>
+                <Home />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/offers"
+            element={
+              <SmartLayout>
+                <PlaceholderPage
+                  eyebrow="OPPORTUNITÉS"
+                  title="Offres de stage et PFE"
+                />
+              </SmartLayout>
+            }
+          />
+          <Route
+            path="/offers/:id"
+            element={
+              <SmartLayout>
+                <PlaceholderPage
+                  eyebrow="OPPORTUNITÉS"
+                  title="Détail de l'offre"
+                />
+              </SmartLayout>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <AuthLayout>
+                <Login />
+              </AuthLayout>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <AuthLayout>
+                <Register />
+              </AuthLayout>
+            }
+          />
+          <Route
+            path="/forbidden"
+            element={
+              <PublicLayout>
+                <Forbidden />
+              </PublicLayout>
+            }
+          />
 
-            <Route
-              path="/applications"
-              element={
-                <ProtectedRoute allowedRoles={['STUDENT']}>
-                  <PlaceholderPage title="Mes candidatures" />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute allowedRoles={['STUDENT']}>
-                  <PlaceholderPage title="Mon profil" />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/applications"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ÉTUDIANT"
+                    title="Mes candidatures"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ÉTUDIANT"
+                    title="Mon profil"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/company"
-              element={
-                <ProtectedRoute allowedRoles={['COMPANY']}>
-                  <PlaceholderPage title="Espace entreprise" />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/company/offers"
-              element={
-                <ProtectedRoute allowedRoles={['COMPANY']}>
-                  <PlaceholderPage title="Mes offres" />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/company/candidates"
-              element={
-                <ProtectedRoute allowedRoles={['COMPANY']}>
-                  <PlaceholderPage title="Candidatures" />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/company/publish"
-              element={
-                <ProtectedRoute allowedRoles={['COMPANY']}>
-                  <PlaceholderPage title="Publier une offre" />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/company"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ENTREPRISE"
+                    title="Espace entreprise"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/offers"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ENTREPRISE"
+                    title="Mes offres"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/candidates"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ENTREPRISE"
+                    title="Candidatures"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/publish"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <PlaceholderPage
+                    eyebrow="ESPACE ENTREPRISE"
+                    title="Publier une offre"
+                  />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
+          <Route
+            path="*"
+            element={
+              <PublicLayout>
+                <NotFound />
+              </PublicLayout>
+            }
+          />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );

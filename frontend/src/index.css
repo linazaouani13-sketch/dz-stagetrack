@@ -1,25 +1,65 @@
 @import 'tailwindcss';
 
-/* Placeholder palette, replace with the Lovable design colors */
+/* Estimated from the reference design screenshots, adjust here */
 @theme {
-  --color-primary: #0f7b5f;
-  --color-primary-hover: #0b5e49;
-  --color-bg: #f6f7f4;
+  --color-primary: #0b2b4b;
+  --color-primary-hover: #0a2340;
+  --color-accent: #17a082;
+  --color-accent-text: #0d7f67;
+  --color-accent-soft: #ddf4ee;
+  --color-sky: #ddeefb;
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-text: #14211b;
-  --color-muted: #4a5a52;
-  --color-border: #dce3de;
-  --color-error: #8a1f1f;
-  --color-error-bg: #f8dada;
-  --color-success: #0b5a44;
-  --color-success-bg: #d5f0e4;
+  --color-border: #e2e8f0;
+  --color-text: #0b2b4b;
+  --color-muted: #5b6b7b;
+  --color-error: #b42318;
+  --color-error-soft: #fde8e8;
+  --color-success: #15803d;
+  --color-success-soft: #e1f6e8;
+
+  --color-status-recue-text: #1d5f9e;
+  --color-status-recue-bg: #e3f0fb;
+  --color-status-etude-text: #8a5a00;
+  --color-status-etude-bg: #fff1d6;
+  --color-status-entretien-text: #0d7f67;
+  --color-status-entretien-bg: #ddf4ee;
+  --color-status-acceptee-text: #15803d;
+  --color-status-acceptee-bg: #e1f6e8;
+  --color-status-refusee-text: #b42318;
+  --color-status-refusee-bg: #fde8e8;
+
   --font-sans:
     'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
+  --font-heading:
+    'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
 }
 
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

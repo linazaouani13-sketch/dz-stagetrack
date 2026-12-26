@@ -1,5 +1,6 @@
 import Alert from './Alert';
 
+// Banner displayed when an API request takes longer than 3 seconds due to cold start.
 export default function ColdStartNotice({ visible }) {
   if (!visible) {
     return null;

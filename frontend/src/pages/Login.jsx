@@ -1,3 +1,4 @@
+import { Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
@@ -8,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Login page with email/password validation, session-expired banner, and role-based redirect.
 export default function Login() {
   const { login, sessionExpired, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
@@ -63,58 +65,57 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+    <div className="space-y-6">
       <PageHeader
-        title="Se connecter"
-        subtitle="Accédez à votre espace DZ-StageTrack."
+        eyebrow="HEUREUX DE VOUS REVOIR"
+        title="Connectez-vous à votre espace"
+        subtitle="Accédez à vos offres, candidatures et suivi en temps réel."
       />
 
-      <div className="space-y-4">
-        {sessionExpired && (
-          <Alert variant="error">
-            Votre session a expiré, reconnectez-vous.
-          </Alert>
-        )}
+      {sessionExpired && (
+        <Alert variant="error">Votre session a expiré, reconnectez-vous.</Alert>
+      )}
 
-        {serverError && <Alert variant="error">{serverError}</Alert>}
+      {serverError && <Alert variant="error">{serverError}</Alert>}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <Input
-            label="Adresse e-mail"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
-            placeholder="exemple@demo.dz"
-            required
-          />
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <Input
+          label="Adresse e-mail"
+          type="email"
+          icon={Mail}
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          placeholder="prenom.nom@universite.dz"
+          required
+        />
 
-          <Input
-            label="Mot de passe"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            required
-          />
+        <Input
+          label="Mot de passe"
+          type="password"
+          icon={Lock}
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          required
+        />
 
-          <Button type="submit" loading={submitting} className="w-full">
-            Se connecter
-          </Button>
-        </form>
+        <Button type="submit" arrow loading={submitting} className="w-full">
+          Se connecter
+        </Button>
+      </form>
 
-        <p className="text-center text-sm text-muted">
-          Pas encore de compte ?{' '}
-          <Link
-            to="/register"
-            className="font-medium text-primary hover:underline"
-          >
-            Créer un compte
-          </Link>
-        </p>
-      </div>
+      <p className="text-center text-sm text-muted">
+        Pas encore de compte ?{' '}
+        <Link
+          to="/register"
+          className="font-bold text-accent-text hover:underline"
+        >
+          Créer un compte
+        </Link>
+      </p>
     </div>
   );
 }
