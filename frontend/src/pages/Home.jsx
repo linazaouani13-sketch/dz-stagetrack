@@ -1,92 +1,63 @@
-import { useEffect, useState } from 'react';
-import { apiGet } from '../api/client';
+import { Link } from 'react-router-dom';
+import ColdStartNotice from '../components/ColdStartNotice';
+import PageHeader from '../components/PageHeader';
 import Spinner from '../components/Spinner';
+import { apiGet } from '../api/client';
+import { useApi } from '../hooks/useApi';
 
 export default function Home() {
-  const [status, setStatus] = useState('loading');
-  const [apiStatus, setApiStatus] = useState('');
-  const [showWakeupMessage, setShowWakeupMessage] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { data, error, loading, slow } = useApi(
+    (signal) => apiGet('/health', { auth: false, signal }),
+    [],
+  );
 
-  useEffect(() => {
-    let active = true;
-    const wakeupTimer = setTimeout(() => {
-      if (active) {
-        setShowWakeupMessage(true);
-      }
-    }, 3000);
-
-    async function checkHealth() {
-      try {
-        const data = await apiGet('/health');
-        if (!active) return;
-        setApiStatus(data?.status ?? 'unknown');
-        setStatus('success');
-      } catch {
-        if (!active) return;
-        setStatus('error');
-      } finally {
-        clearTimeout(wakeupTimer);
-      }
-    }
-
-    checkHealth();
-
-    return () => {
-      active = false;
-      clearTimeout(wakeupTimer);
-    };
-  }, [attempt]);
-
-  function handleRetry() {
-    setStatus('loading');
-    setShowWakeupMessage(false);
-    setAttempt((prev) => prev + 1);
-  }
+  const isOnline = !loading && !error && Boolean(data);
 
   return (
-    <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        DZ-StageTrack
-      </h1>
-      <p className="mt-1 text-sm text-slate-500">Backend Connection Check</p>
+    <div className="space-y-8">
+      <section className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-10">
+        <PageHeader
+          title="Bienvenue sur DZ-StageTrack"
+          subtitle="La plateforme qui connecte les étudiants algériens en informatique avec les entreprises proposant des stages et des PFE."
+        />
 
-      <div className="mt-6 flex min-h-24 flex-col items-center justify-center gap-3">
-        {status === 'loading' && (
-          <>
-            <Spinner />
-            <p className="text-sm font-medium text-slate-700">
-              Connecting to the server...
-            </p>
-            {showWakeupMessage && (
-              <p className="text-xs text-amber-700">
-                The server may be waking up, this can take up to 30 seconds.
-              </p>
-            )}
-          </>
-        )}
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/offers"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none"
+          >
+            Trouver un stage
+          </Link>
+          <Link
+            to="/register?role=company"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-bg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none"
+          >
+            Je suis une entreprise
+          </Link>
+        </div>
+      </section>
 
-        {status === 'success' && (
-          <p className="rounded-lg bg-green-50 px-4 py-2 text-base font-semibold text-green-700">
-            API status: {apiStatus}
-          </p>
-        )}
+      <section className="space-y-3 rounded-xl border border-border bg-surface p-4 text-sm">
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-text">API :</span>
+          {loading ? (
+            <span className="inline-flex items-center gap-2 text-muted">
+              <Spinner size="sm" />
+              Vérification en cours…
+            </span>
+          ) : isOnline ? (
+            <span className="rounded-md bg-success-bg px-2.5 py-0.5 font-medium text-success">
+              en ligne
+            </span>
+          ) : (
+            <span className="rounded-md bg-error-bg px-2.5 py-0.5 font-medium text-error">
+              hors ligne
+            </span>
+          )}
+        </div>
 
-        {status === 'error' && (
-          <div className="flex flex-col items-center gap-3">
-            <p className="rounded-lg bg-red-50 px-4 py-2 text-base font-semibold text-red-700">
-              Cannot reach the API
-            </p>
-            <button
-              type="button"
-              onClick={handleRetry}
-              className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
-            >
-              Retry
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
+        <ColdStartNotice visible={loading && slow} />
+      </section>
+    </div>
   );
 }

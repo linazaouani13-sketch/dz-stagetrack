@@ -1,1 +1,25 @@
 @import 'tailwindcss';
+
+/* Placeholder palette, replace with the Lovable design colors */
+@theme {
+  --color-primary: #0f7b5f;
+  --color-primary-hover: #0b5e49;
+  --color-bg: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-text: #14211b;
+  --color-muted: #4a5a52;
+  --color-border: #dce3de;
+  --color-error: #8a1f1f;
+  --color-error-bg: #f8dada;
+  --color-success: #0b5a44;
+  --color-success-bg: #d5f0e4;
+  --font-sans:
+    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}

@@ -1,9 +1,11 @@
-export default function Spinner() {
+export default function Spinner({ size = 'md' }) {
+  const sizeClass = size === 'sm' ? 'h-4 w-4 border-2' : 'h-8 w-8 border-4';
+
   return (
-    <div
+    <span
       role="status"
-      aria-label="Loading"
-      className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"
+      aria-label="Chargement"
+      className={`inline-block animate-spin rounded-full border-border border-t-primary ${sizeClass}`}
     />
   );
 }
