@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import OfferDetail from './pages/OfferDetail';
+import Offers from './pages/Offers';
 import PlaceholderPage from './pages/PlaceholderPage';
 import Register from './pages/Register';
 
@@ -31,10 +32,7 @@ export default function App() {
             path="/offers"
             element={
               <SmartLayout>
-                <PlaceholderPage
-                  eyebrow="OPPORTUNITÉS"
-                  title="Offres de stage et PFE"
-                />
+                <Offers />
               </SmartLayout>
             }
           />
