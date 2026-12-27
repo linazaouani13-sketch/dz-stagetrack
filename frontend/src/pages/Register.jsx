@@ -1,3 +1,4 @@
+import { Building2, GraduationCap, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import {
   Link,
@@ -21,6 +22,7 @@ function getInitialRole(searchParams) {
   return 'STUDENT';
 }
 
+// Registration page with accessible role selector cards, password byte-length check, and auto-login.
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -87,82 +89,109 @@ export default function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+    <div className="space-y-6">
       <PageHeader
-        title="Créer un compte"
-        subtitle="Rejoignez DZ-StageTrack en tant qu'étudiant ou entreprise."
+        eyebrow="BIENVENUE PARMI NOUS"
+        title="Créez votre compte"
+        subtitle="Choisissez votre profil pour commencer sur DZ-StageTrack."
       />
 
-      <div className="space-y-4">
-        {serverError && <Alert variant="error">{serverError}</Alert>}
+      {serverError && <Alert variant="error">{serverError}</Alert>}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-text">Vous êtes</legend>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-text has-[:checked]:border-primary has-[:checked]:bg-bg">
-                <input
-                  type="radio"
-                  name="role"
-                  value="STUDENT"
-                  checked={role === 'STUDENT'}
-                  onChange={() => setRole('STUDENT')}
-                  className="accent-primary"
-                />
-                Étudiant
-              </label>
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-text">
+            Type de compte
+          </legend>
+          <div className="grid grid-cols-2 gap-3">
+            <label
+              className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold transition ${
+                role === 'STUDENT'
+                  ? 'border-accent bg-accent-soft text-text'
+                  : 'border-border bg-surface text-muted hover:text-text'
+              }`}
+            >
+              <input
+                type="radio"
+                name="role"
+                value="STUDENT"
+                checked={role === 'STUDENT'}
+                onChange={() => setRole('STUDENT')}
+                className="sr-only"
+              />
+              <GraduationCap
+                className={`h-6 w-6 ${
+                  role === 'STUDENT' ? 'text-accent-text' : 'text-muted'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Étudiant</span>
+            </label>
 
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-text has-[:checked]:border-primary has-[:checked]:bg-bg">
-                <input
-                  type="radio"
-                  name="role"
-                  value="COMPANY"
-                  checked={role === 'COMPANY'}
-                  onChange={() => setRole('COMPANY')}
-                  className="accent-primary"
-                />
-                Entreprise
-              </label>
-            </div>
-          </fieldset>
+            <label
+              className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border p-4 text-center text-sm font-semibold transition ${
+                role === 'COMPANY'
+                  ? 'border-accent bg-accent-soft text-text'
+                  : 'border-border bg-surface text-muted hover:text-text'
+              }`}
+            >
+              <input
+                type="radio"
+                name="role"
+                value="COMPANY"
+                checked={role === 'COMPANY'}
+                onChange={() => setRole('COMPANY')}
+                className="sr-only"
+              />
+              <Building2
+                className={`h-6 w-6 ${
+                  role === 'COMPANY' ? 'text-accent-text' : 'text-muted'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Entreprise</span>
+            </label>
+          </div>
+        </fieldset>
 
-          <Input
-            label="Adresse e-mail"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
-            placeholder="exemple@demo.dz"
-            required
-          />
+        <Input
+          label="Adresse e-mail"
+          type="email"
+          icon={Mail}
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          placeholder="prenom.nom@universite.dz"
+          required
+        />
 
-          <Input
-            label="Mot de passe"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            placeholder="8 caractères minimum"
-            required
-          />
+        <Input
+          label="Mot de passe"
+          type="password"
+          icon={Lock}
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          helperText="8 caractères minimum"
+          required
+        />
 
-          <Button type="submit" loading={submitting} className="w-full">
-            Créer mon compte
-          </Button>
-        </form>
+        <Button type="submit" arrow loading={submitting} className="w-full">
+          Créer mon compte
+        </Button>
+      </form>
 
-        <p className="text-center text-sm text-muted">
-          Vous avez déjà un compte ?{' '}
-          <Link
-            to="/login"
-            className="font-medium text-primary hover:underline"
-          >
-            Se connecter
-          </Link>
-        </p>
-      </div>
+      <p className="text-center text-sm text-muted">
+        Déjà inscrit ?{' '}
+        <Link
+          to="/login"
+          className="font-bold text-accent-text hover:underline"
+        >
+          Se connecter
+        </Link>
+      </p>
     </div>
   );
 }

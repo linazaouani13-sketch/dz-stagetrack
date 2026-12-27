@@ -1,0 +1,71 @@
+# DZ-StageTrack — Design System & Frontend Notes
+
+> Estimated from the reference design screenshots, adjust tokens in `frontend/src/index.css`.
+
+## 1. Design Tokens (`frontend/src/index.css`)
+
+All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind v4). Components reference token utility classes (`bg-primary`, `text-muted`, `border-border`, etc.) and never hard-code hex values.
+
+### Colors
+- **Primary (navy)**: `primary` (`#0B2B4B`), `primary-hover` (`#0A2340`)
+- **Accent (teal)**: `accent` (`#17A082`) for icons/borders/large highlights, `accent-text` (`#0D7F67`) for readable small text/links, `accent-soft` (`#DDF4EE`) for mint backgrounds
+- **Surfaces & text**: `bg` (`#F8FAFC`), `surface` (`#FFFFFF`), `sky` (`#DDEEFB`), `border` (`#E2E8F0`), `text` (`#0B2B4B`), `muted` (`#5B6B7B`)
+- **Feedback**: `error` (`#B42318`) on `error-soft` (`#FDE8E8`); `success` (`#15803D`) on `success-soft` (`#E1F6E8`)
+- **Application statuses**:
+  - `RECUE`: `status-recue-text` (`#1D5F9E`) on `status-recue-bg` (`#E3F0FB`)
+  - `EN_ETUDE`: `status-etude-text` (`#8A5A00`) on `status-etude-bg` (`#FFF1D6`)
+  - `ENTRETIEN`: `status-entretien-text` (`#0D7F67`) on `status-entretien-bg` (`#DDF4EE`)
+  - `ACCEPTEE`: `status-acceptee-text` (`#15803D`) on `status-acceptee-bg` (`#E1F6E8`)
+  - `REFUSEE`: `status-refusee-text` (`#B42318`) on `status-refusee-bg` (`#FDE8E8`)
+
+### Typography & Shape
+- **Headings**: `Plus Jakarta Sans` (weights 600, 700; tight tracking `-0.02em`)
+- **Body**: `Inter` (loaded via Google Fonts in `frontend/index.html`, with `system-ui` fallback)
+- **Eyebrows**: small uppercase text with wide tracking in `text-accent-text`
+- **Shapes**: Cards `rounded-2xl` with 1px `border-border` and `shadow-xs`; buttons & inputs `rounded-xl` (~48px height `h-12`/`min-h-12`); badges & chips `rounded-full`
+- **Focus**: visible `accent` focus ring on interactive elements
+
+## 2. Reusable Components (`frontend/src/components/`)
+
+- `Logo({ variant = 'dark' })` — brand mark + wordmark (`'dark'` or `'light'`)
+- `Button({ children, variant = 'primary', arrow = false, loading = false, disabled = false, to, type = 'button', className })` — variants `primary | secondary | accent | ghost`, optional trailing arrow, spinner when loading, renders `<Link>` when `to` is set
+- `Input({ label, error, helperText, icon, type = 'text', id, className })` — accessible label, leading icon, error `role="alert"`, password eye toggle
+- `Alert({ variant = 'info', children, className })` — `error | success | info` (`role="alert"` on error)
+- `Spinner({ size = 'md' })` — `sm | md`
+- `ColdStartNotice({ visible })` — Render cold-start notice after 3s
+- `PageHeader({ eyebrow, title, subtitle, actions })` — single `<h1>` per page
+- `Card({ children, className })` — standard surface container
+- `Badge({ children, className })` — neutral pill (offer types)
+- `CompatBadge({ score })` — mint `"NN % compatible"` pill (hidden when `null`)
+- `SkillChip({ children })` — outlined skill chip
+- `Avatar({ initials, variant = 'sky', size = 'md' })` — `sky | navy`
+- `StatusBadge({ status })` — `RECUE | EN_ETUDE | ENTRETIEN | ACCEPTEE | REFUSEE`
+
+## 3. Layouts (`frontend/src/components/layouts/`)
+
+- `PublicLayout`: sticky white top bar, responsive mobile menu, navy footer with `API : en ligne / hors ligne`
+- `AuthLayout`: split-screen (navy branding panel on `lg+`, centered form on right)
+- `AppLayout`: responsive left sidebar (role-specific nav + bottom CTA card) and top user bar
+- `SmartLayout`: chooses `AppLayout` when logged in, `PublicLayout` otherwise
+
+## 4. Future Page Patterns
+
+### (a) Offers List (`/offers`)
+- `PageHeader` with eyebrow `"OPPORTUNITÉS"` and `h1` `"Trouvez le stage qui vous ressemble."`
+- Large rounded search bar
+- Left filter `Card`: `Localisation`, `Type de stage`, `Compétences` (as chips)
+- Two-column grid of offer `Card`s:
+  - `Avatar` with company initials, company name, relative date (e.g. `"Il y a 2 jours"`)
+  - Offer type `Badge` and `CompatBadge`
+  - Offer title, meta row (location icon + city, duration icon + duration), `SkillChip`s
+  - Footer with link `"Voir l'offre ↗"`
+
+### (b) My Applications (`/applications`)
+- Row of 5 count cards (`Reçue`, `En étude`, `Entretien`, `Acceptée`, `Refusée`)
+- Search field
+- Split view:
+  - Left: list of applications (`Avatar`, title, company and city, `StatusBadge`, date)
+  - Right: detail panel with a vertical progress stepper (completed steps teal with check icon, current step ringed, future steps gray) and `"Voir l'offre"` button
+
+### (c) Not Built ("Later" List)
+- Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
