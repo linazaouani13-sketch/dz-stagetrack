@@ -30,6 +30,10 @@ export function fetchOffers(
   return apiGet(path, { signal });
 }
 
+export function fetchOffer(id, signal) {
+  return apiGet(`/offers/${id}`, { signal });
+}
+
 export async function fetchSkillSuggestions(prefix, signal) {
   const params = new URLSearchParams();
   if (prefix && String(prefix).trim()) {

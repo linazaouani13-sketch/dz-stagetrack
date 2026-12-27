@@ -19,7 +19,7 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
   - `REFUSEE`: `status-refusee-text` (`#B42318`) on `status-refusee-bg` (`#FDE8E8`)
 
 ### Typography & Shape
-- **Headings**: `Plus Jakarta Sans` (weights 600, 700; tight tracking `-0.02em`)
+- **Headings**: `Manrope` (weights 600, 700; tight tracking `-0.02em`)
 - **Body**: `Inter` (loaded via Google Fonts in `frontend/index.html`, with `system-ui` fallback)
 - **Eyebrows**: small uppercase text with wide tracking in `text-accent-text`
 - **Shapes**: Cards `rounded-2xl` with 1px `border-border` and `shadow-xs`; buttons & inputs `rounded-xl` (~48px height `h-12`/`min-h-12`); badges & chips `rounded-full`
