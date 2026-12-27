@@ -61,11 +61,12 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
   - Footer with link `"Voir l'offre ↗"`
 
 ### (b) My Applications (`/applications`)
-- Row of 5 count cards (`Reçue`, `En étude`, `Entretien`, `Acceptée`, `Refusée`)
-- Search field
-- Split view:
-  - Left: list of applications (`Avatar`, title, company and city, `StatusBadge`, date)
-  - Right: detail panel with a vertical progress stepper (completed steps teal with check icon, current step ringed, future steps gray) and `"Voir l'offre"` button
+- Row of 5 count cards (`Reçue`, `En étude`, `Entretien`, `Acceptée`, `Refusée`) acting as toggleable status filters (`aria-pressed`)
+- Client-side search field (accent- and case-insensitive across offer title and company name)
+- Master-detail split view:
+  - Left: list of applications (`Avatar`, title, company, `StatusBadge`, applied date)
+  - Right: detail `Card` with `Avatar`, title, company, type `Badge`, `StatusBadge`, vertical 4-step `ApplicationTimeline` (`Reçue`, `En étude`, `Entretien`, `Décision` — completed steps teal with check, current step ringed with `aria-current="step"`, pending gray, rejected red with X; only `applied_at` on step 1 and `updated_at` on the current/final step), and `"Voir l'offre"` button
+- Left out (not provided by `GET /students/me/applications`): `message`, `company_city`, interview date/time, intermediate step dates, and `"Contacter l'entreprise"`
 
 ### (c) Not Built ("Later" List)
 - Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
