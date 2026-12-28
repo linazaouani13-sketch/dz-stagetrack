@@ -120,28 +120,44 @@ export default function OfferDetail() {
       }
       setStudentChecking(true);
 
-      const [profileResult, appsResult] = await Promise.allSettled([
-        fetchMyProfile(controller.signal),
-        fetchMyApplications({ limit: 50, offset: 0 }, controller.signal),
-      ]);
-
-      if (!active) {
-        return;
-      }
-
-      if (profileResult.status === 'fulfilled') {
-        setStudentProfile(profileResult.value);
-      } else {
+      let profile;
+      try {
+        profile = await fetchMyProfile(controller.signal);
+        if (!active) {
+          return;
+        }
+        setStudentProfile(profile);
+      } catch {
+        if (!active) {
+          return;
+        }
+        profile = undefined;
         setStudentProfile(undefined);
       }
 
-      if (appsResult.status === 'fulfilled') {
-        const items = appsResult.value?.items || [];
+      if (profile === null) {
+        setExistingApplication(null);
+        setStudentChecking(false);
+        return;
+      }
+
+      try {
+        const appsData = await fetchMyApplications(
+          { limit: 50, offset: 0 },
+          controller.signal,
+        );
+        if (!active) {
+          return;
+        }
+        const items = appsData?.items || [];
         const matchApp = items.find(
           (item) => String(item.offer?.id) === String(id),
         );
         setExistingApplication(matchApp || null);
-      } else {
+      } catch {
+        if (!active) {
+          return;
+        }
         setExistingApplication(null);
       }
 

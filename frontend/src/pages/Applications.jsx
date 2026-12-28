@@ -1,6 +1,7 @@
-import { Briefcase, RefreshCw, Search } from 'lucide-react';
+import { Briefcase, RefreshCw, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchMyApplications } from '../api/applications';
+import { ApiError } from '../api/client';
 import Alert from '../components/Alert';
 import ApplicationListItem from '../components/ApplicationListItem';
 import ApplicationTimeline from '../components/ApplicationTimeline';
@@ -107,6 +108,8 @@ export default function Applications() {
       ? '1 candidature'
       : `${filteredItems.length} candidatures`;
 
+  const isNoProfile = error instanceof ApiError && error.status === 409;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -115,14 +118,26 @@ export default function Applications() {
         subtitle="Chaque réponse, chaque entretien et chaque décision, rassemblés dans un suivi simple."
         actions={
           <>
-            <Button variant="secondary" onClick={reload} disabled={loading}>
-              {loading ? (
-                <Spinner size="sm" />
-              ) : (
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>Actualiser</span>
-            </Button>
+            {!isNoProfile && (
+              <Button
+                variant="secondary"
+                onClick={reload}
+                disabled={loading}
+                className="min-h-11 whitespace-nowrap"
+              >
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  {loading ? (
+                    <Spinner size="sm" />
+                  ) : (
+                    <RefreshCw
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>Actualiser</span>
+                </span>
+              </Button>
+            )}
             <Button to="/offers">Trouver une autre opportunité</Button>
           </>
         }
@@ -130,7 +145,23 @@ export default function Applications() {
 
       <ColdStartNotice visible={loading && slow} />
 
-      {error && (
+      {isNoProfile && (
+        <Card className="flex flex-col items-center gap-4 py-12 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sky text-primary">
+            <User className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h2 className="font-heading text-lg font-semibold text-text">
+            Complétez votre profil pour suivre vos candidatures.
+          </h2>
+          <p className="max-w-md text-sm text-muted">
+            Vous devez créer votre profil étudiant avant de postuler à une
+            offre.
+          </p>
+          <Button to="/profile">Compléter mon profil</Button>
+        </Card>
+      )}
+
+      {error && !isNoProfile && (
         <Alert
           variant="error"
           className="flex flex-wrap items-center justify-between gap-3"
