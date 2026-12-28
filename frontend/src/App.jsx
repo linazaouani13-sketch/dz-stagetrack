@@ -5,6 +5,7 @@ import AuthLayout from './components/layouts/AuthLayout';
 import PublicLayout from './components/layouts/PublicLayout';
 import SmartLayout from './components/layouts/SmartLayout';
 import { AuthProvider } from './context/AuthContext';
+import Applications from './pages/Applications';
 import Forbidden from './pages/Forbidden';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -74,10 +75,7 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
                 <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ÉTUDIANT"
-                    title="Mes candidatures"
-                  />
+                  <Applications />
                 </AppLayout>
               </ProtectedRoute>
             }
