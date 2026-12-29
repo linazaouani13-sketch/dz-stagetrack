@@ -78,5 +78,12 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
   - `Projets GitHub`: reads cached `/students/me/github` first, explicit `"Actualiser depuis GitHub"` button, stale cache notice when `stale` is `true`, plain-text descriptions, and `https://` links with `rel="noopener noreferrer"`
 - Left out (not provided by the API): profile completion percentage, profile photo upload, and CV file upload.
 
-### (d) Not Built ("Later" List)
+### (d) Company Pages (`/company/*`)
+- `/company` redirects to `/company/offers`; sidebar exposes `Mes offres`, `Candidatures`, `Publier une offre`, and `Profil entreprise`
+- **Company Profile (`/company/profile`)**: `PageHeader` + single `Card` form (`Nom de l'entreprise`, `Description`, `Site web`, `Ville`); when `GET /companies/me/profile` returns `404`/`409`, shows an info banner prompting profile creation and links to `/company/publish` after first creation
+- **My Offers (`/company/offers`)**: paginated (`limit=12`) list of offer `Card`s with `OfferStatusBadge` (`Ouverte` / `Fermée` with icon + text), type `Badge`, location/duration/deadline meta, up to 5 `SkillChip`s (`+N`), university restriction summary, and actions (`Modifier`, `Fermer l'offre` / `Rouvrir l'offre` via confirmation `Dialog`, `Voir les candidatures`)
+- **Publish & Edit Offer (`/company/publish`, `/company/offers/:id/edit`)**: shared `OfferForm` component (`Titre`, `Description`, `Localisation`, `Durée en mois`, `Type`, `Date limite`, `SkillInput` max 15, `UniversityPicker`); **empty-means-open-to-all rule** sends `university_ids: []` when no university is checked so the offer is open to all universities; edit mode reads from router state or `GET /companies/me/offers`
+- Left out (not provided by the API): application counts per offer, salary, work mode, draft status, and offer preview.
+
+### (e) Not Built ("Later" List)
 - Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
