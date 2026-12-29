@@ -13,6 +13,7 @@ import NotFound from './pages/NotFound';
 import OfferDetail from './pages/OfferDetail';
 import Offers from './pages/Offers';
 import PlaceholderPage from './pages/PlaceholderPage';
+import Profile from './pages/Profile';
 import Register from './pages/Register';
 
 // Root application configuring AuthProvider, layouts, and role-based routes.
@@ -85,10 +86,7 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
                 <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ÉTUDIANT"
-                    title="Mon profil"
-                  />
+                  <Profile />
                 </AppLayout>
               </ProtectedRoute>
             }
