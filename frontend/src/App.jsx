@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layouts/AppLayout';
 import AuthLayout from './components/layouts/AuthLayout';
@@ -15,6 +15,10 @@ import Offers from './pages/Offers';
 import PlaceholderPage from './pages/PlaceholderPage';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
+import CompanyOffers from './pages/company/CompanyOffers';
+import CompanyProfile from './pages/company/CompanyProfile';
+import EditOffer from './pages/company/EditOffer';
+import PublishOffer from './pages/company/PublishOffer';
 
 // Root application configuring AuthProvider, layouts, and role-based routes.
 export default function App() {
@@ -96,12 +100,7 @@ export default function App() {
             path="/company"
             element={
               <ProtectedRoute allowedRoles={['COMPANY']}>
-                <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ENTREPRISE"
-                    title="Espace entreprise"
-                  />
-                </AppLayout>
+                <Navigate to="/company/offers" replace />
               </ProtectedRoute>
             }
           />
@@ -110,10 +109,17 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['COMPANY']}>
                 <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ENTREPRISE"
-                    title="Mes offres"
-                  />
+                  <CompanyOffers />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/offers/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <EditOffer />
                 </AppLayout>
               </ProtectedRoute>
             }
@@ -136,10 +142,17 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['COMPANY']}>
                 <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ENTREPRISE"
-                    title="Publier une offre"
-                  />
+                  <PublishOffer />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/profile"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <CompanyProfile />
                 </AppLayout>
               </ProtectedRoute>
             }

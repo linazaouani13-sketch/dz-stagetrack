@@ -1,4 +1,4 @@
-import { apiGet } from './client';
+import { apiGet, apiPatch, apiPost, apiPut } from './client';
 
 export function fetchOffers(
   { q, type, location, skill, limit, offset } = {},
@@ -43,4 +43,29 @@ export async function fetchSkillSuggestions(prefix, signal) {
   const path = query ? `/skills?${query}` : '/skills';
   const result = await apiGet(path, { auth: false, signal });
   return Array.isArray(result) ? result : [];
+}
+
+export function fetchMyOffers({ limit, offset } = {}, signal) {
+  const params = new URLSearchParams();
+  if (limit !== undefined && limit !== null) {
+    params.set('limit', String(limit));
+  }
+  if (offset !== undefined && offset !== null) {
+    params.set('offset', String(offset));
+  }
+  const query = params.toString();
+  const path = query ? `/companies/me/offers?${query}` : '/companies/me/offers';
+  return apiGet(path, { signal });
+}
+
+export function createOffer(data) {
+  return apiPost('/offers', data);
+}
+
+export function updateOffer(id, data) {
+  return apiPut(`/offers/${id}`, data);
+}
+
+export function setOfferStatus(id, status) {
+  return apiPatch(`/offers/${id}/status`, { status });
 }

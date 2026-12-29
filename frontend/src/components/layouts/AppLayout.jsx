@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  Building2,
   Compass,
   FileText,
   LogOut,
@@ -45,6 +46,11 @@ export default function AppLayout({ children }) {
           to: '/company/publish',
           label: 'Publier une offre',
           icon: PlusCircle,
+        },
+        {
+          to: '/company/profile',
+          label: 'Profil entreprise',
+          icon: Building2,
         },
       ]
     : [
