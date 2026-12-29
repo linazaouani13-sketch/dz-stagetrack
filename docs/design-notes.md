@@ -68,5 +68,15 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
   - Right: detail `Card` with `Avatar`, title, company, type `Badge`, `StatusBadge`, vertical 4-step `ApplicationTimeline` (`Reçue`, `En étude`, `Entretien`, `Décision` — completed steps teal with check, current step ringed with `aria-current="step"`, pending gray, rejected red with X; only `applied_at` on step 1 and `updated_at` on the current/final step), and `"Voir l'offre"` button
 - Left out (not provided by `GET /students/me/applications`): `message`, `company_city`, interview date/time, intermediate step dates, and `"Contacter l'entreprise"`
 
-### (c) Not Built ("Later" List)
+### (c) Student Profile (`/profile`)
+- `PageHeader` with eyebrow `"MON ESPACE"`, `h1` `"Mon profil"`, and subtitle
+- **Creation mode**: when `GET /students/me/profile` returns `404` (or `409`), displays an info banner (`"Créez votre profil pour pouvoir postuler aux offres."`) and only the identity form; the Skills, CV, and GitHub cards remain locked (`"Enregistrez d'abord votre profil."`) and make no API calls until the profile is created
+- **Two-column layout** on `lg+` (2/3 left: `Informations personnelles`, `Compétences`, `Parcours`; 1/3 right: `Projets GitHub`), stacked on small screens, with independent loading/error states per card:
+  - `Informations personnelles`: `Prénom`, `Nom`, `Université`, `Spécialité`, `Nom d'utilisateur GitHub` (optional), `Bio` (with `0 / 1000` counter)
+  - `Compétences`: `SkillChip`s with remove button, debounced `/skills?q=` datalist suggestions, max 30 skills, local edits saved in one `PUT /students/me/skills`
+  - `Parcours`: CV entries (`Formation`, `Expérience`, `Projet`), add/edit `Dialog` and delete confirmation `Dialog`
+  - `Projets GitHub`: reads cached `/students/me/github` first, explicit `"Actualiser depuis GitHub"` button, stale cache notice when `stale` is `true`, plain-text descriptions, and `https://` links with `rel="noopener noreferrer"`
+- Left out (not provided by the API): profile completion percentage, profile photo upload, and CV file upload.
+
+### (d) Not Built ("Later" List)
 - Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
