@@ -8,6 +8,7 @@ flowchart LR
 
     subgraph SYS[DZ-StageTrack]
         UC1([Register / Log in])
+        UC15([Se connecter avec Google])
         UC2([Manage student profile])
         UC3([Fill structured CV])
         UC4([Link GitHub account])
@@ -24,6 +25,7 @@ flowchart LR
     end
 
     S --- UC1
+    S --- UC15
     S --- UC2
     S --- UC3
     S --- UC4
@@ -32,11 +34,13 @@ flowchart LR
     S --- UC9
 
     C --- UC1
+    C --- UC15
     C --- UC10
     C --- UC11
     C --- UC13
     C --- UC14
 
+    UC15 -.->|extend| UC1
     UC4 -.->|include| UC5
     UC6 -.->|include| UC7
     UC12 -.->|extend| UC11

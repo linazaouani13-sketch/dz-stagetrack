@@ -5,7 +5,8 @@ classDiagram
     class User {
         +int id
         +string email
-        +string password_hash
+        +string? password_hash
+        +string? google_id
         +Role role
         +datetime created_at
     }
