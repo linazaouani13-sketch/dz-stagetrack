@@ -85,5 +85,12 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
 - **Publish & Edit Offer (`/company/publish`, `/company/offers/:id/edit`)**: shared `OfferForm` component (`Titre`, `Description`, `Localisation`, `Durée en mois`, `Type`, `Date limite`, `SkillInput` max 15, `UniversityPicker`); **empty-means-open-to-all rule** sends `university_ids: []` when no university is checked so the offer is open to all universities; edit mode reads from router state or `GET /companies/me/offers`
 - Left out (not provided by the API): application counts per offer, salary, work mode, draft status, and offer preview.
 
-### (e) Not Built ("Later" List)
+### (e) Company Candidates (`/company/candidates`)
+- `PageHeader` with eyebrow `"ESPACE ENTREPRISE"`, `h1` `"Candidatures reçues"`, and subtitle
+- **Offer selector**: `Select` (`?offer=<id>`, defaulting to the first `OPEN` offer or first offer) paired with `OfferStatusBadge`; closed offers show a muted notice that existing candidates can still be processed
+- **Status filter**: toggleable `aria-pressed` pills (`Toutes`, `Reçue`, `En étude`, `Entretien`, `Acceptée`, `Refusée`) stored in `?status=`, paginated (`limit=12`) via `Pagination`, with an `aria-live="polite"` total count line
+- **State-machine actions**: each `CandidateCard` renders `Avatar`, `StatusBadge`, `CompatBadge`, up to 6 `SkillChip`s (`+N`), applied date, expandable `<details>` (`Détails` with motivation message and `matched`/`missing` skill chips), and transition buttons derived from `NEXT_ACTIONS` (matching `backend/app/services/application_rules.py`); `ACCEPTEE` and `REFUSEE` require confirmation via `Dialog`
+- Left out (not provided by `GET /offers/{id}/applications`): `updated_at`, interview scheduling, messaging, student CV/GitHub, and per-status counts on filter buttons.
+
+### (f) Not Built ("Later" List)
 - Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
