@@ -17,6 +17,7 @@ import Profile from './pages/Profile';
 import Register from './pages/Register';
 import CompanyOffers from './pages/company/CompanyOffers';
 import CompanyProfile from './pages/company/CompanyProfile';
+import Candidates from './pages/company/Candidates';
 import EditOffer from './pages/company/EditOffer';
 import PublishOffer from './pages/company/PublishOffer';
 
@@ -129,10 +130,7 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['COMPANY']}>
                 <AppLayout>
-                  <PlaceholderPage
-                    eyebrow="ESPACE ENTREPRISE"
-                    title="Candidatures"
-                  />
+                  <Candidates />
                 </AppLayout>
               </ProtectedRoute>
             }
