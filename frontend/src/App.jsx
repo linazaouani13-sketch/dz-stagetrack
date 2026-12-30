@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layouts/AppLayout';
 import AuthLayout from './components/layouts/AuthLayout';
@@ -6,18 +6,20 @@ import PublicLayout from './components/layouts/PublicLayout';
 import SmartLayout from './components/layouts/SmartLayout';
 import { AuthProvider } from './context/AuthContext';
 import Applications from './pages/Applications';
+import Dashboard from './pages/Dashboard';
 import Forbidden from './pages/Forbidden';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import OfferDetail from './pages/OfferDetail';
 import Offers from './pages/Offers';
-import PlaceholderPage from './pages/PlaceholderPage';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
-import CompanyOffers from './pages/company/CompanyOffers';
-import CompanyProfile from './pages/company/CompanyProfile';
+import CandidateDetail from './pages/company/CandidateDetail';
 import Candidates from './pages/company/Candidates';
+import CompanyOffers from './pages/company/CompanyOffers';
+import CompanyOverview from './pages/company/CompanyOverview';
+import CompanyProfile from './pages/company/CompanyProfile';
 import EditOffer from './pages/company/EditOffer';
 import PublishOffer from './pages/company/PublishOffer';
 
@@ -77,6 +79,16 @@ export default function App() {
           />
 
           <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <AppLayout>
+                  <Dashboard />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/applications"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
@@ -101,7 +113,9 @@ export default function App() {
             path="/company"
             element={
               <ProtectedRoute allowedRoles={['COMPANY']}>
-                <Navigate to="/company/offers" replace />
+                <AppLayout>
+                  <CompanyOverview />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -131,6 +145,16 @@ export default function App() {
               <ProtectedRoute allowedRoles={['COMPANY']}>
                 <AppLayout>
                   <Candidates />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/candidates/:applicationId"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANY']}>
+                <AppLayout>
+                  <CandidateDetail />
                 </AppLayout>
               </ProtectedRoute>
             }

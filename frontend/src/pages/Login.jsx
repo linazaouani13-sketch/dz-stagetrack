@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
@@ -11,20 +12,32 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Login page with email/password validation, session-expired banner, and role-based redirect.
 export default function Login() {
-  const { login, sessionExpired, clearSessionExpired } = useAuth();
+  const { login, loginWithGoogle, sessionExpired, clearSessionExpired } =
+    useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
-  const [serverError, setServerError] = useState('');
+  const [serverError, setServerError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const fromLocation = location.state?.from;
   const redirectTarget = fromLocation
     ? `${fromLocation.pathname}${fromLocation.search || ''}`
     : null;
+
+  function redirectAfterAuth(user) {
+    if (redirectTarget) {
+      navigate(redirectTarget, { replace: true });
+    } else {
+      navigate(user.role === 'COMPANY' ? '/company' : '/dashboard', {
+        replace: true,
+      });
+    }
+  }
 
   function validate() {
     const errors = {};
@@ -40,7 +53,7 @@ export default function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setServerError('');
+    setServerError(null);
     clearSessionExpired();
 
     if (!validate()) {
@@ -50,15 +63,29 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login(email.trim(), password);
-      if (redirectTarget) {
-        navigate(redirectTarget, { replace: true });
-      } else {
-        navigate(user.role === 'COMPANY' ? '/company' : '/offers', {
-          replace: true,
-        });
-      }
+      redirectAfterAuth(user);
     } catch (err) {
-      setServerError(err.message || 'Échec de la connexion.');
+      setServerError({
+        message: err.message || 'Échec de la connexion.',
+        showRegisterLink: false,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(credential) {
+    setServerError(null);
+    clearSessionExpired();
+    setSubmitting(true);
+    try {
+      const user = await loginWithGoogle(credential);
+      redirectAfterAuth(user);
+    } catch (err) {
+      setServerError({
+        message: err.message || 'Échec de la connexion Google.',
+        showRegisterLink: err?.status === 404,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -76,7 +103,18 @@ export default function Login() {
         <Alert variant="error">Votre session a expiré, reconnectez-vous.</Alert>
       )}
 
-      {serverError && <Alert variant="error">{serverError}</Alert>}
+      {serverError && (
+        <Alert variant="error" className="space-y-2">
+          <p>{serverError.message}</p>
+          {serverError.showRegisterLink && (
+            <p>
+              <Link to="/register" className="font-semibold underline">
+                Créer un compte
+              </Link>
+            </p>
+          )}
+        </Alert>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
@@ -106,6 +144,17 @@ export default function Login() {
           Se connecter
         </Button>
       </form>
+
+      {hasGoogleClientId && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span className="text-xs font-medium text-muted uppercase">ou</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
+          <GoogleSignInButton onCredential={handleGoogleCredential} />
+        </div>
+      )}
 
       <p className="text-center text-sm text-muted">
         Pas encore de compte ?{' '}

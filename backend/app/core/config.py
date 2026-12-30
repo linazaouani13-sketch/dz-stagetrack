@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     github_cache_ttl_minutes: int = 60
     github_timeout_seconds: float = 5.0
     github_token: str | None = None
+    google_client_id: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

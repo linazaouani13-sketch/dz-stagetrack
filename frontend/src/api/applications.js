@@ -46,3 +46,7 @@ export function fetchOfferApplications(
 export function updateApplicationStatus(applicationId, status) {
   return apiPatch(`/applications/${applicationId}/status`, { status });
 }
+
+export function fetchApplicationDetail(id, signal) {
+  return apiGet(`/applications/${id}`, { signal });
+}

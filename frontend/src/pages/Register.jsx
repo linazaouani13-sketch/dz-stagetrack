@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import Input from '../components/Input';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
@@ -24,10 +25,11 @@ function getInitialRole(searchParams) {
 
 // Registration page with accessible role selector cards, password byte-length check, and auto-login.
 export default function Register() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,6 +61,16 @@ export default function Register() {
     return Object.keys(errors).length === 0;
   }
 
+  function redirectAfterAuth(user) {
+    if (redirectTarget) {
+      navigate(redirectTarget, { replace: true });
+    } else {
+      navigate(user.role === 'COMPANY' ? '/company' : '/dashboard', {
+        replace: true,
+      });
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setServerError('');
@@ -74,15 +86,22 @@ export default function Register() {
         password,
         role,
       });
-      if (redirectTarget) {
-        navigate(redirectTarget, { replace: true });
-      } else {
-        navigate(user.role === 'COMPANY' ? '/company' : '/offers', {
-          replace: true,
-        });
-      }
+      redirectAfterAuth(user);
     } catch (err) {
       setServerError(err.message || "Échec de l'inscription.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(credential, selectedRole) {
+    setServerError('');
+    setSubmitting(true);
+    try {
+      const user = await loginWithGoogle(credential, selectedRole || role);
+      redirectAfterAuth(user);
+    } catch (err) {
+      setServerError(err.message || "Échec de l'inscription avec Google.");
     } finally {
       setSubmitting(false);
     }
@@ -182,6 +201,20 @@ export default function Register() {
           Créer mon compte
         </Button>
       </form>
+
+      {hasGoogleClientId && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span className="text-xs font-medium text-muted uppercase">ou</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
+          <GoogleSignInButton
+            role={role}
+            onCredential={handleGoogleCredential}
+          />
+        </div>
+      )}
 
       <p className="text-center text-sm text-muted">
         Déjà inscrit ?{' '}

@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.application import Application
-from app.models.enums import ApplicationStatus, OfferType
+from app.models.enums import ApplicationStatus, CvEntryType, OfferStatus, OfferType
+from app.schemas.github import GithubLanguage, GithubRepo
 from app.schemas.offer import MatchResponse
 from app.services.matching import MatchResult
 
@@ -121,3 +122,57 @@ class CompanyApplicationListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class ApplicationDetailApplication(BaseModel):
+    id: int
+    status: ApplicationStatus
+    message: str | None = None
+    applied_at: datetime
+    updated_at: datetime
+
+
+class ApplicationDetailOffer(BaseModel):
+    id: int
+    title: str
+    type: OfferType
+    status: OfferStatus
+
+
+class ApplicationDetailCvEntry(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    type: CvEntryType
+    title: str
+    organization: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    description: str | None = None
+
+
+class ApplicationDetailGithub(BaseModel):
+    username: str
+    profile_url: str
+    top_languages: list[GithubLanguage]
+    repos: list[GithubRepo]
+    fetched_at: datetime
+
+
+class ApplicationDetailStudent(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    university_name: str
+    specialty_name: str
+    bio: str | None = None
+    skills: list[str]
+    cv_entries: list[ApplicationDetailCvEntry]
+    github: ApplicationDetailGithub | None = None
+
+
+class ApplicationDetailResponse(BaseModel):
+    application: ApplicationDetailApplication
+    offer: ApplicationDetailOffer
+    student: ApplicationDetailStudent
+    match: MatchResponse

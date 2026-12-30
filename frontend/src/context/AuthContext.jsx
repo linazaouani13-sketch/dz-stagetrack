@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { loginWithGoogleCredential } from '../api/auth';
 import {
   apiGet,
   apiPost,
@@ -77,6 +78,15 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential, role) => {
+    const data = await loginWithGoogleCredential(credential, role);
+    setToken(data.access_token);
+    const me = await apiGet('/auth/me');
+    setUser(me);
+    setSessionExpired(false);
+    return me;
+  }, []);
+
   const register = useCallback(
     async ({ email, password, role }) => {
       await apiPost(
@@ -107,6 +117,7 @@ export function AuthProvider({ children }) {
         sessionExpired,
         clearSessionExpired,
         login,
+        loginWithGoogle,
         register,
         logout,
       }}

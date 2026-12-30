@@ -1,4 +1,8 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.models.enums import ApplicationStatus
 
 
 class CompanyProfileUpsertRequest(BaseModel):
@@ -37,3 +41,26 @@ class CompanyProfileResponse(BaseModel):
     description: str | None = None
     website: str | None = None
     city: str | None = None
+
+
+class DailyCount(BaseModel):
+    date: str
+    count: int
+
+
+class RecentApplicationItem(BaseModel):
+    id: int
+    student_name: str
+    offer_id: int
+    offer_title: str
+    status: ApplicationStatus
+    applied_at: datetime
+
+
+class CompanyStatsResponse(BaseModel):
+    open_offers: int
+    closed_offers: int
+    total_applications: int
+    by_status: dict[ApplicationStatus, int]
+    last_7_days: list[DailyCount]
+    recent_applications: list[RecentApplicationItem]

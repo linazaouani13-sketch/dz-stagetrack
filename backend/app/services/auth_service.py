@@ -48,7 +48,11 @@ def authenticate_user(db: Session, email: str, password: str) -> User:
     normalized_email = _normalize_email(email)
     user = db.scalar(select(User).where(User.email == normalized_email))
 
-    if user is None or not verify_password(password, user.password_hash):
+    if (
+        user is None
+        or user.password_hash is None
+        or not verify_password(password, user.password_hash)
+    ):
         raise InvalidCredentialsError(INVALID_CREDENTIALS_MESSAGE)
 
     return user

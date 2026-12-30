@@ -6,7 +6,11 @@ from app.core.deps import require_role
 from app.models.company_profile import CompanyProfile
 from app.models.enums import Role
 from app.models.user import User
-from app.schemas.company import CompanyProfileResponse, CompanyProfileUpsertRequest
+from app.schemas.company import (
+    CompanyProfileResponse,
+    CompanyProfileUpsertRequest,
+    CompanyStatsResponse,
+)
 from app.schemas.offer import OfferListResponse, OfferResponse
 from app.services.company_service import (
     CompanyProfileNotFoundError,
@@ -14,6 +18,7 @@ from app.services.company_service import (
     get_company_profile,
     upsert_company_profile,
 )
+from app.services.company_stats_service import get_company_stats
 from app.services.offer_service import list_company_offers
 
 router = APIRouter(prefix="/companies", tags=["companies"])
@@ -66,3 +71,17 @@ def read_my_company_offers(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/me/stats", response_model=CompanyStatsResponse)
+def read_my_company_stats(
+    current_user: User = Depends(require_company),
+    db: Session = Depends(get_db),
+) -> CompanyStatsResponse:
+    try:
+        return get_company_stats(db, current_user.id)
+    except CompanyProfileRequiredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc

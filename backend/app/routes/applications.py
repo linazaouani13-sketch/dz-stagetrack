@@ -7,6 +7,7 @@ from app.models.enums import ApplicationStatus, Role
 from app.models.user import User
 from app.schemas.application import (
     ApplicationCreateRequest,
+    ApplicationDetailResponse,
     ApplicationResponse,
     ApplicationStatusUpdateRequest,
     CompanyApplicationItemResponse,
@@ -21,6 +22,7 @@ from app.services.application_service import (
     StudentProfileRequiredError,
     UniversityNotAllowedError,
     create_application,
+    get_company_application_detail,
     list_offer_applications,
     list_student_applications,
     update_application_status,
@@ -166,3 +168,26 @@ def change_application_status(
             detail=str(exc),
         ) from exc
     return ApplicationResponse.model_validate(application)
+
+
+@router.get(
+    "/applications/{application_id}",
+    response_model=ApplicationDetailResponse,
+)
+def read_company_application_detail(
+    application_id: int,
+    current_user: User = Depends(require_company),
+    db: Session = Depends(get_db),
+) -> ApplicationDetailResponse:
+    try:
+        return get_company_application_detail(db, current_user.id, application_id)
+    except CompanyProfileRequiredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    except ApplicationNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
