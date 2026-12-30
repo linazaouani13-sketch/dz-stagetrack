@@ -8,6 +8,16 @@ from app.models.application import Application
 from app.models.enums import ApplicationStatus
 from app.models.offer import Offer
 from app.models.student_profile import StudentProfile
+from app.schemas.application import (
+    ApplicationDetailApplication,
+    ApplicationDetailCvEntry,
+    ApplicationDetailGithub,
+    ApplicationDetailOffer,
+    ApplicationDetailResponse,
+    ApplicationDetailStudent,
+)
+from app.schemas.github import GithubLanguage, GithubRepo
+from app.schemas.offer import MatchResponse
 from app.services.application_rules import assert_can_transition
 from app.services.company_service import require_company_profile
 from app.services.matching import MatchResult, compute_match
@@ -197,3 +207,88 @@ def update_application_status(
     db.commit()
     db.refresh(application)
     return application
+
+
+def get_company_application_detail(
+    db: Session,
+    user_id: int,
+    application_id: int,
+) -> ApplicationDetailResponse:
+    company = require_company_profile(db, user_id)
+
+    application = db.scalar(
+        select(Application)
+        .options(
+            joinedload(Application.offer).selectinload(Offer.skills),
+            joinedload(Application.student).joinedload(StudentProfile.university),
+            joinedload(Application.student).joinedload(StudentProfile.specialty),
+            joinedload(Application.student).selectinload(StudentProfile.skills),
+            joinedload(Application.student).selectinload(StudentProfile.cv_entries),
+            joinedload(Application.student).joinedload(StudentProfile.github_cache),
+        )
+        .where(Application.id == application_id)
+    )
+    if application is None or application.offer.company_id != company.id:
+        raise ApplicationNotFoundError("Application not found")
+
+    student = application.student
+    offer = application.offer
+
+    match = compute_match(
+        [skill.name for skill in student.skills],
+        [skill.name for skill in offer.skills],
+    )
+
+    github_data: ApplicationDetailGithub | None = None
+    cache = student.github_cache
+    if (
+        cache is not None
+        and student.github_username
+        and cache.username == student.github_username
+    ):
+        sorted_repos = sorted(
+            list(cache.repos or []),
+            key=lambda repo: str(repo.get("updated_at") or ""),
+            reverse=True,
+        )[:5]
+        github_data = ApplicationDetailGithub(
+            username=cache.username,
+            profile_url=f"https://github.com/{cache.username}",
+            top_languages=[
+                GithubLanguage.model_validate(lang)
+                for lang in (cache.top_languages or [])
+            ],
+            repos=[GithubRepo.model_validate(repo) for repo in sorted_repos],
+            fetched_at=cache.fetched_at,
+        )
+
+    return ApplicationDetailResponse(
+        application=ApplicationDetailApplication(
+            id=application.id,
+            status=application.status,
+            message=application.message,
+            applied_at=application.applied_at,
+            updated_at=application.updated_at,
+        ),
+        offer=ApplicationDetailOffer(
+            id=offer.id,
+            title=offer.title,
+            type=offer.type,
+            status=offer.status,
+        ),
+        student=ApplicationDetailStudent(
+            id=student.id,
+            first_name=student.first_name,
+            last_name=student.last_name,
+            university_name=student.university.name,
+            specialty_name=student.specialty.name,
+            bio=student.bio,
+            skills=[skill.name for skill in student.skills],
+            cv_entries=[
+                ApplicationDetailCvEntry.model_validate(entry)
+                for entry in student.cv_entries
+            ],
+            github=github_data,
+        ),
+        match=MatchResponse.model_validate(match),
+    )
