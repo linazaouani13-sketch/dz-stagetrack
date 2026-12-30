@@ -3,6 +3,7 @@ import {
   Building2,
   Compass,
   FileText,
+  LayoutDashboard,
   LogOut,
   Menu,
   PlusCircle,
@@ -40,6 +41,12 @@ export default function AppLayout({ children }) {
 
   const navItems = isCompany
     ? [
+        {
+          to: '/company',
+          label: "Vue d'ensemble",
+          icon: LayoutDashboard,
+          end: true,
+        },
         { to: '/company/offers', label: 'Mes offres', icon: Briefcase },
         { to: '/company/candidates', label: 'Candidatures', icon: Users },
         {
@@ -54,6 +61,12 @@ export default function AppLayout({ children }) {
         },
       ]
     : [
+        {
+          to: '/dashboard',
+          label: "Vue d'ensemble",
+          icon: LayoutDashboard,
+          end: true,
+        },
         { to: '/offers', label: 'Trouver un stage', icon: Compass },
         { to: '/applications', label: 'Mes candidatures', icon: FileText },
         { to: '/profile', label: 'Mon profil', icon: User },
@@ -106,6 +119,7 @@ export default function AppLayout({ children }) {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    end={Boolean(item.end)}
                     onClick={() => setSidebarOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${

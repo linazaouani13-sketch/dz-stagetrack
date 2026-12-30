@@ -22,6 +22,8 @@ flowchart LR
         UC12([Restrict offer to partner universities])
         UC13([View applications received])
         UC14([Change application status])
+        UC16([Consulter la vue d'ensemble])
+        UC17([Consulter le profil d'un candidat])
     end
 
     S --- UC1
@@ -32,6 +34,7 @@ flowchart LR
     S --- UC6
     S --- UC8
     S --- UC9
+    S --- UC16
 
     C --- UC1
     C --- UC15
@@ -39,6 +42,8 @@ flowchart LR
     C --- UC11
     C --- UC13
     C --- UC14
+    C --- UC16
+    C --- UC17
 
     UC15 -.->|extend| UC1
     UC4 -.->|include| UC5

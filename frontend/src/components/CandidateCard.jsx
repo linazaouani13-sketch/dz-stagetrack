@@ -1,4 +1,5 @@
 import { Calendar, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { fullName, getNextActions } from '../utils/candidates';
 import { getInitials } from '../utils/format';
 import Avatar from './Avatar';
@@ -127,33 +128,42 @@ export default function CandidateCard({ application, onAction, busy = false }) {
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-        {actions.length > 0 ? (
-          actions.map((action) => {
-            const isDanger = action.variant === 'danger';
-            const buttonVariant = isDanger ? 'primary' : action.variant;
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {actions.length > 0 ? (
+            actions.map((action) => {
+              const isDanger = action.variant === 'danger';
+              const buttonVariant = isDanger ? 'primary' : action.variant;
 
-            return (
-              <Button
-                key={action.to}
-                variant={buttonVariant}
-                loading={busy}
-                disabled={busy}
-                onClick={() => onAction(application, action.to)}
-                className={`min-h-11 px-4 py-2 text-xs ${
-                  isDanger ? 'bg-error hover:bg-error/90' : ''
-                }`}
-              >
-                {action.label}
-              </Button>
-            );
-          })
-        ) : (
-          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Décision définitive : aucune action possible.</span>
-          </p>
-        )}
+              return (
+                <Button
+                  key={action.to}
+                  variant={buttonVariant}
+                  loading={busy}
+                  disabled={busy}
+                  onClick={() => onAction(application, action.to)}
+                  className={`min-h-11 px-4 py-2 text-xs ${
+                    isDanger ? 'bg-error hover:bg-error/90' : ''
+                  }`}
+                >
+                  {action.label}
+                </Button>
+              );
+            })
+          ) : (
+            <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Décision définitive : aucune action possible.</span>
+            </p>
+          )}
+        </div>
+
+        <Link
+          to={`/company/candidates/${application.id}`}
+          className="text-xs font-semibold text-accent-text hover:underline"
+        >
+          Voir le profil complet
+        </Link>
       </div>
     </Card>
   );

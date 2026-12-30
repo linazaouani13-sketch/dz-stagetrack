@@ -17,3 +17,7 @@ export async function fetchMyCompanyProfile(signal) {
 export function saveMyCompanyProfile(data) {
   return apiPut('/companies/me/profile', data);
 }
+
+export function fetchCompanyStats(signal) {
+  return apiGet('/companies/me/stats', { signal });
+}

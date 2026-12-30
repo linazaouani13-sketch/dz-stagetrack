@@ -92,5 +92,17 @@ All colors and fonts live in `@theme` inside `frontend/src/index.css` (Tailwind 
 - **State-machine actions**: each `CandidateCard` renders `Avatar`, `StatusBadge`, `CompatBadge`, up to 6 `SkillChip`s (`+N`), applied date, expandable `<details>` (`Détails` with motivation message and `matched`/`missing` skill chips), and transition buttons derived from `NEXT_ACTIONS` (matching `backend/app/services/application_rules.py`); `ACCEPTEE` and `REFUSEE` require confirmation via `Dialog`
 - Left out (not provided by `GET /offers/{id}/applications`): `updated_at`, interview scheduling, messaging, student CV/GitHub, and per-status counts on filter buttons.
 
-### (f) Not Built ("Later" List)
+### (f) Google Sign-In (`/login`, `/register`)
+- `GoogleSignInButton` renders nothing when `VITE_GOOGLE_CLIENT_ID` is empty, otherwise loads Google Identity Services dynamically once and sends the ID token credential to `POST /auth/google` (with the selected role on `/register`)
+- Successful login or registration (password or Google) redirects `STUDENT` to `/dashboard` and `COMPANY` to `/company` (honoring any remembered route)
+
+### (g) Student Overview (`/dashboard`) & Company Overview (`/company`)
+- **Student Overview (`/dashboard`)**: independent blocks for application status counts, 4-step profile checklist (`progressbar` with text alternative), 3 latest applications, recent status updates (`updated_at > applied_at`), and top 3 compatible offers
+- **Company Overview (`/company`)**: `GET /companies/me/stats` with 4 KPI cards (`Offres ouvertes`, `Offres fermées`, `Candidatures reçues`, `À traiter`), horizontal status breakdown bars + `sr-only` table, 7-day activity mini bar chart + `sr-only` table (`prefers-reduced-motion` respected), and up to 5 recent applications linking to `/company/candidates/:id`
+
+### (h) Candidate Detail (`/company/candidates/:applicationId`)
+- Two-column layout powered by `GET /applications/{id}`: student header, motivation message (`pre-line`), bio, CV entries on the left; skill compatibility (`CompatBadge` + matched/missing/other `SkillChip`s), cached GitHub projects (up to 5 repos, `https://` links only), `ApplicationTimeline`, and transition actions with confirmation `Dialog` on the right
+- Left out (not provided by the API): student email/contact button, saved offers, unread notifications, interview scheduling, messaging, offer view counts, salary, work mode, and draft offers.
+
+### (i) Not Built ("Later" List)
 - Salary, work mode (remote/hybrid/on-site), interview scheduling, notifications, bookmarks, `"Vue d'ensemble"` dashboards, verification badges, offer view counts, draft offers, domain and company filters.
